@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบติดตามงาน ทล.121</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#F7F8FA; --card:#fff; --border:#E5E7EB;
+  --text:#111827; --muted:#6B7280; --hint:#9CA3AF;
+  --green:#059669; --green-bg:#D1FAE5;
+  --blue:#2563EB;  --blue-bg:#DBEAFE;
+  --red:#DC2626;   --red-bg:#FEE2E2;
+  --amber:#D97706; --amber-bg:#FEF3C7;
+  --r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+a{color:inherit;text-decoration:none}
+
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:99}
+.top-title{font-size:16px;font-weight:600}
+.top-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.rfbtn{font-size:12px;padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:var(--card);cursor:pointer;color:var(--muted);transition:all .15s}
+.rfbtn:hover{background:var(--bg);color:var(--text)}
+
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+
+.mets{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.met{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;cursor:pointer;transition:border-color .15s}
+.met:hover,.met.act{border-color:var(--text)}
+.ml{font-size:11px;color:var(--muted);margin-bottom:4px}
+.mn{font-size:26px;font-weight:600}
+.ms{font-size:11px;color:var(--hint);margin-top:2px}
+
+.alert{background:var(--red-bg);border:1px solid #FECACA;border-radius:var(--r);padding:10px 14px;margin-bottom:12px;font-size:12px;color:var(--red);display:flex;align-items:flex-start;gap:8px}
+
+.fils{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.fb{font-size:12px;padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--card);cursor:pointer;transition:all .15s}
+.fb:hover{border-color:#9CA3AF}
+.fb.on{background:var(--text);color:#fff;border-color:var(--text)}
+
+.gcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:8px;transition:border-color .15s}
+.gcard:hover{border-color:#D1D5DB}
+.ghead{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none}
+.gicon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.ginfo{flex:1;min-width:0}
+.gname{font-size:13px;font-weight:600}
+.gmeta{font-size:11px;color:var(--muted);margin-top:1px}
+.gright{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.gpct{font-size:14px;font-weight:600;min-width:36px;text-align:right}
+.gtrack{width:60px;height:4px;background:var(--border);border-radius:2px}
+.gfill{height:4px;border-radius:2px;transition:width .4s}
+.gcaret{font-size:14px;color:var(--hint);transition:transform .2s;display:inline-block}
+.gcard.open .gcaret{transform:rotate(90deg)}
+.gbody{display:none;border-top:1px solid var(--border)}
+.gcard.open .gbody{display:block}
+
+.trow{display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;transition:background .1s;border-bottom:1px solid #F9FAFB}
+.trow:last-child{border-bottom:none}
+.trow:hover{background:var(--bg)}
+.tdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.tname{font-size:13px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdate{font-size:11px;font-weight:600;white-space:nowrap}
+.tbadge{font-size:10px;padding:2px 8px;border-radius:10px;white-space:nowrap}
+
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;align-items:center;justify-content:center;padding:16px}
+.ov.show{display:flex}
+.modal{background:var(--card);border-radius:14px;width:100%;max-width:440px;overflow:hidden;animation:fu .18s ease}
+@keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.mhd{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.mtitle{font-size:14px;font-weight:600}
+.mclose{width:28px;height:28px;border-radius:50%;border:none;background:var(--bg);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.mclose:hover{background:var(--border)}
+.mbody{padding:14px 16px}
+.igrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.ibox{background:var(--bg);border-radius:8px;padding:9px 11px}
+.ilbl{font-size:10px;color:var(--muted);margin-bottom:2px}
+.ival{font-size:13px;font-weight:500}
+.mfoot{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mbtn{flex:1;font-size:12px;padding:9px 14px;border-radius:8px;border:1px solid var(--border);background:var(--card);cursor:pointer;font-family:'Sarabun',sans-serif;transition:all .12s;font-weight:500;white-space:nowrap}
+.mbtn:hover{background:var(--bg)}
+.mbtn.pri{background:var(--text);color:#fff;border-color:var(--text)}
+.mbtn.pri:hover{opacity:.85}
+.mbtn.red{border-color:#FECACA;color:var(--red)}
+.mbtn.red:hover{background:var(--red-bg)}
+
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.sopt{border:1px solid var(--border);border-radius:8px;padding:8px;cursor:pointer;text-align:center;font-size:12px;font-weight:500;transition:all .12s}
+.sopt:hover{border-color:#9CA3AF}
+.sopt.sel{border-width:2px}
+.ntxt{width:100%;border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-family:'Sarabun',sans-serif;font-size:13px;resize:none;outline:none;transition:border-color .12s}
+.ntxt:focus{border-color:#9CA3AF}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;font-size:13px;padding:10px 20px;border-radius:20px;z-index:300;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+.loader{text-align:center;padding:48px;color:var(--muted)}
+.spin{display:inline-block;width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--text);border-radius:50%;animation:sp .7s linear infinite;margin-right:8px;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* update panel note */
+.line-note{width:100%;border:1px solid var(--border);border-radius:8px;padding:8px 11px;font-family:'Sarabun',sans-serif;font-size:13px;resize:none;outline:none;margin-top:10px;transition:border-color .12s}
+.line-note:focus{border-color:#9CA3AF}
+
+/* LINE deep link button */
+.line-btn{display:flex;align-items:center;justify-content:center;gap:6px;background:#06C755;color:#fff;border:none;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:600;font-family:'Sarabun',sans-serif;cursor:pointer;width:100%;margin-top:8px;transition:opacity .15s}
+.line-btn:hover{opacity:.9}
+
+@media(max-width:600px){
+  .mets{grid-template-columns:repeat(2,1fr)}
+  .gtrack{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="top-title">ระบบติดตามงาน ทล.121</div>
+    <div class="top-sub" id="lastsub">กำลังโหลด...</div>
+  </div>
+  <button class="rfbtn" onclick="loadData()">↻ รีเฟรช</button>
+</div>
+
+<div class="wrap">
+  <div id="app"><div class="loader"><span class="spin"></span>กำลังดึงข้อมูลจาก Google Sheets...</div></div>
+</div>
+
+<!-- Modal -->
+<div class="ov" id="ov" onclick="closeOv(event)">
+  <div class="modal">
+    <div class="mhd"><span class="mtitle" id="mtitle">รายละเอียด</span><button class="mclose" onclick="closeOv()">×</button></div>
+    <div class="mbody" id="mbody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CSV_URL   = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRPqtT3gqcOQ9fD00YqvNh3_1UI-7bbEezSs1kOpTeGUCqRQoO7bcCemoPYrrw-H6unBQWRswgpJbmj/pub?gid=257204273&single=true&output=csv';
+const DATA_START = 3; // header 2 แถว (title + col header)
+const LINE_BOT_URL = 'https://line.me/R/ti/p/@115yepud';
+
+const COL = { ID:0, CODE:1, TASK:2, ASSIGNEE:3, START:4, END:5, DUR:6, STATUS:7, LINEID:8, UPD:9, NOTE:10, SHORT:11 };
+const GROUPS = {
+  doc:     { label:'เอกสารประชาสัมพันธ์', icon:'📄', bg:'#D1FAE5', range:[10,15] },
+  leaflet: { label:'แผ่นพับประชาสัมพันธ์', icon:'📋', bg:'#FEE2E2', range:[19,26] },
+  board:   { label:'บอร์ดนิทรรศการ',        icon:'🖼',  bg:'#FEF3C7', range:[27,34] },
+  script:  { label:'สคริปต์วิดีโอ',          icon:'📝', bg:'#EDE9FE', range:[36,42] },
+  video:   { label:'วีดิทัศน์',              icon:'🎬', bg:'#D1FAE5', range:[43,49] },
+};
+const STATUS_DOT = { 'เสร็จแล้ว':'#059669','กำลังทำ':'#2563EB','ติดปัญหา':'#D97706','รอดำเนินการ':'#9CA3AF','ยกเลิก':'#D1D5DB' };
+const STATUS_OPTS = [
+  {v:'รอดำเนินการ',clr:'#6B7280',bg:'#F3F4F6'},
+  {v:'กำลังทำ',    clr:'#2563EB',bg:'#DBEAFE'},
+  {v:'ติดปัญหา',   clr:'#D97706',bg:'#FEF3C7'},
+  {v:'เสร็จแล้ว',  clr:'#059669',bg:'#D1FAE5'},
+  {v:'ยกเลิก',     clr:'#9CA3AF',bg:'#F3F4F6'},
+];
+const SKIP = ['เสร็จแล้ว','ยกเลิก'];
+
+let allTasks = [], currentTask = null;
+
+
+
+async function loadData() {
+  document.getElementById('lastsub').textContent = 'กำลังโหลด...';
+  // ลำดับ proxy: allorigins → corsproxy → direct
+  const proxies = [
+    { url: `https://api.allorigins.win/get?url=${encodeURIComponent(CSV_URL)}`, type: 'json' },
+    { url: `https://corsproxy.io/?${encodeURIComponent(CSV_URL)}`,              type: 'text' },
+    { url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(CSV_URL)}`, type: 'text' },
+    { url: CSV_URL, type: 'text' },
+  ];
+  let text = null;
+  for (const p of proxies) {
+    try {
+      const res = await fetch(p.url, { cache: 'no-cache' });
+      if (!res.ok) continue;
+      if (p.type === 'json') {
+        const j = await res.json();
+        let raw = j.contents || '';
+        if (raw.startsWith('data:')) {
+          const b64 = raw.split(',')[1];
+          raw = decodeURIComponent(escape(atob(b64)));
+        }
+        if (raw.length > 50 && !raw.trim().startsWith('{')) { text = raw; break; }
+      } else {
+        const raw = await res.text();
+        if (raw && raw.length > 50 && !raw.trim().startsWith('{') && !raw.trim().startsWith('<')) {
+          text = raw; break;
+        }
+      }
+    } catch(e) { continue; }
+  }
+  if (!text) {
+    document.getElementById('app').innerHTML = `<div class="loader" style="color:#DC2626">
+      โหลดไม่สำเร็จ<br>
+      <small style="color:#9CA3AF;margin-top:6px;display:block">
+        กรุณาตรวจสอบ:<br>
+        1. Publish to web แล้วหรือยัง (File → Share → Publish to web)<br>
+        2. เชื่อมต่ออินเทอร์เน็ตอยู่ไหม
+      </small>
+    </div>`;
+    document.getElementById('lastsub').textContent = 'โหลดไม่สำเร็จ';
+    return;
+  }
+  processCSV(text);
+}
+
+function parseDate(str) {
+  if (!str) return null;
+  const m = str.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+  if (!m) return null;
+  const y = m[3].length===2 ? 2000+parseInt(m[3]) : parseInt(m[3])>2400 ? parseInt(m[3])-543 : parseInt(m[3]);
+  return new Date(y, parseInt(m[2])-1, parseInt(m[1]));
+}
+function fmtDate(str) {
+  const d = parseDate(str);
+  if (!d) return str||'';
+  return `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()+543}`;
+}
+function processCSV(text) {
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  allTasks = [];
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  lines.slice(DATA_START - 1).forEach(line => {
+    // robust CSV parser รองรับ quoted fields และ escaped quotes
+    const cols = [];
+    let cur = '', inQ = false, i = 0;
+    while (i < line.length) {
+      const c = line[i];
+      if (c === '"') {
+        if (inQ && line[i+1] === '"') { cur += '"'; i += 2; continue; }
+        inQ = !inQ; i++; continue;
+      }
+      if (c === ',' && !inQ) { cols.push(cur); cur = ''; i++; continue; }
+      cur += c; i++;
+    }
+    cols.push(cur);
+    // trim quotes and whitespace
+    const getCol = idx => (cols[idx] || '').replace(/^"|"$/g, '').trim();
+
+    const raw_id = getCol(COL.ID);
+    const id     = raw_id;
+    const num    = parseFloat(id);
+    const nameC  = getCol(COL.TASK);
+    const nameS  = getCol(COL.SHORT);
+    if (!id || isNaN(num) || !nameC) return;
+
+    const status   = getCol(COL.STATUS)   || 'รอดำเนินการ';
+    const assignee = getCol(COL.ASSIGNEE) || 'ไม่ระบุ';
+    const note     = getCol(COL.NOTE);
+    const startF   = fmtDate(getCol(COL.START));
+    const endF     = fmtDate(getCol(COL.END));
+    const updF     = fmtDate(getCol(COL.UPD));
+
+    let diff = null, dateType = 'normal';
+    const endD = parseDate(getCol(COL.END));
+    if (endD) {
+      endD.setHours(0,0,0,0);
+      diff = Math.round((endD - today) / 86400000);
+      if (!SKIP.includes(status)) {
+        if (diff < 0)        dateType = 'overdue';
+        else if (diff === 0) dateType = 'today';
+        else if (diff <= 3)  dateType = 'soon';
+      }
+    }
+
+    let group = 'other';
+    if (num >= 10 && num <= 15)       group = 'doc';
+    else if (num >= 19 && num <= 26)  group = 'leaflet';
+    else if (num >= 27 && num <= 34)  group = 'board';
+    else if (num >= 36 && num <= 42)  group = 'script';
+    else if (num >= 43 && num <= 49)  group = 'video';
+
+    // debug: เก็บข้อมูล raw ไว้ดู
+    allTasks.push({ id, num, name: nameS || nameC, nameC, nameS, assignee, status, group, diff, dateType, note, startF, endF, updF });
+  });
+
+  renderDash();
+  const now = new Date();
+  document.getElementById('lastsub').textContent = `อัพเดท ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')} น. · ${allTasks.length} งาน`;
+}
+
+function renderDash() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const sum   = { all:allTasks.length, done:0, doing:0, overdue:0, problem:0 };
+  allTasks.forEach(t => {
+    if (t.status === 'เสร็จแล้ว')    sum.done++;
+    else if (t.status === 'กำลังทำ')  sum.doing++;
+    else if (t.status === 'ติดปัญหา') sum.problem++;
+    if (t.dateType === 'overdue') sum.overdue++;
+  });
+  const overdueList = allTasks.filter(t => t.dateType === 'overdue').map(t => t.name);
+
+  let h = '';
+
+  // Metrics
+  h += `<div class="mets">
+    <div class="met" onclick="fStatus('all',this)">
+      <div class="ml">งานทั้งหมด</div>
+      <div class="mn">${sum.all}</div>
+      <div class="ms">${Math.round(sum.done/sum.all*100)||0}% เสร็จแล้ว</div>
+    </div>
+    <div class="met" onclick="fStatus('done',this)">
+      <div class="ml">เสร็จแล้ว</div>
+      <div class="mn" style="color:#059669">${sum.done}</div>
+      <div class="ms" style="color:#059669">${Math.round(sum.done/sum.all*100)||0}%</div>
+    </div>
+    <div class="met" onclick="fStatus('doing',this)">
+      <div class="ml">กำลังดำเนินการ</div>
+      <div class="mn" style="color:#2563EB">${sum.doing}</div>
+      <div class="ms" style="color:#6B7280">ติดปัญหา ${sum.problem}</div>
+    </div>
+    <div class="met" onclick="fStatus('overdue',this)">
+      <div class="ml">เกินกำหนด</div>
+      <div class="mn" style="color:${sum.overdue>0?'#DC2626':'#059669'}">${sum.overdue}</div>
+      <div class="ms" style="color:${sum.overdue>0?'#DC2626':'#059669'}">${sum.overdue>0?'ต้องรีบดำเนินการ':'ปกติดี'}</div>
+    </div>
+  </div>`;
+
+  if (overdueList.length > 0)
+    h += `<div class="alert"><span style="font-size:16px;flex-shrink:0">⚠️</span><span>เกินกำหนด ${overdueList.length} รายการ — ${overdueList.slice(0,2).join(', ')}${overdueList.length>2?' และอื่นๆ':''}</span></div>`;
+
+  // Filter buttons
+  h += `<div class="fils"><button class="fb on" onclick="fGroup('all',this)">ทั้งหมด</button>`;
+  Object.entries(GROUPS).forEach(([k,g]) => {
+    h += `<button class="fb" onclick="fGroup('${k}',this)">${g.icon} ${g.label.replace('ประชาสัมพันธ์','').replace('นิทรรศการ','').trim()}</button>`;
+  });
+  h += `</div><div id="gcont">`;
+
+  // Group cards
+  Object.entries(GROUPS).forEach(([key, g]) => {
+    const gt   = allTasks.filter(t => t.group === key);
+    const done = gt.filter(t => t.status === 'เสร็จแล้ว').length;
+    const pct  = gt.length ? Math.round(done/gt.length*100) : 0;
+    const hasOv = gt.some(t => t.dateType === 'overdue');
+    const pClr = hasOv ? '#DC2626' : pct===100 ? '#059669' : '#374151';
+    const bClr = hasOv ? '#DC2626' : pct===100 ? '#059669' : '#2563EB';
+
+    h += `<div class="gcard" id="gc-${key}" data-g="${key}">
+      <div class="ghead" onclick="togG('${key}')">
+        <div class="gicon" style="background:${g.bg}">${g.icon}</div>
+        <div class="ginfo">
+          <div class="gname">${g.label}</div>
+          <div class="gmeta">${gt.length} งาน${hasOv?' · มีงานเกินกำหนด':''}</div>
+        </div>
+        <div class="gright">
+          <div class="gtrack"><div class="gfill" style="width:${pct}%;background:${bClr}"></div></div>
+          <div class="gpct" style="color:${pClr}">${pct}%</div>
+          <span class="gcaret">›</span>
+        </div>
+      </div>
+      <div class="gbody">`;
+
+    gt.forEach(t => {
+      const dot  = STATUS_DOT[t.status] || '#9CA3AF';
+      let dH = '';
+      if (t.dateType==='overdue')     dH = `<span class="tdate" style="color:#DC2626">เลย ${Math.abs(t.diff)}วัน</span>`;
+      else if (t.dateType==='today')  dH = `<span class="tdate" style="color:#D97706">วันนี้!</span>`;
+      else if (t.dateType==='soon')   dH = `<span class="tdate" style="color:#D97706">+${t.diff}วัน</span>`;
+      else if (t.diff!==null)         dH = `<span class="tdate" style="color:#9CA3AF">+${t.diff}วัน</span>`;
+
+      let bH = '';
+      if      (t.status==='เสร็จแล้ว')   bH = `<span class="tbadge" style="background:#D1FAE5;color:#065F46">เสร็จแล้ว</span>`;
+      else if (t.status==='กำลังทำ')      bH = `<span class="tbadge" style="background:#DBEAFE;color:#1E40AF">กำลังทำ</span>`;
+      else if (t.status==='ติดปัญหา')     bH = `<span class="tbadge" style="background:#FEF3C7;color:#92400E">ติดปัญหา</span>`;
+      else if (t.dateType==='overdue')    bH = `<span class="tbadge" style="background:#FEE2E2;color:#991B1B">เกินกำหนด</span>`;
+
+      h += `<div class="trow" onclick='showTask(${JSON.stringify(t).replace(/'/g,"&#39;")})'>
+        <div class="tdot" style="background:${dot}"></div>
+        <span class="tname">${t.name}</span>
+        ${dH}${bH}
+      </div>`;
+    });
+    h += `</div></div>`;
+  });
+  h += `</div>`;
+  document.getElementById('app').innerHTML = h;
+}
+
+function togG(k) { document.getElementById('gc-'+k).classList.toggle('open'); }
+
+function fGroup(g, btn) {
+  document.querySelectorAll('.fb').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('[data-g]').forEach(c => {
+    c.style.display = (g==='all' || c.dataset.g===g) ? '' : 'none';
+  });
+}
+
+function fStatus(f, el) {
+  document.querySelectorAll('.met').forEach(m => m.classList.remove('act'));
+  el.classList.add('act');
+  document.querySelectorAll('[data-g]').forEach(c => {
+    if (f === 'overdue') {
+      const hasOv = c.querySelector('.gname') && c.innerHTML.includes('เกินกำหนด');
+      c.style.display = hasOv ? '' : 'none';
+      if (hasOv) c.classList.add('open');
+    } else {
+      c.style.display = '';
+      if (f==='all') c.classList.remove('open');
+    }
+  });
+}
+
+function showTask(t) {
+  currentTask = t;
+  document.getElementById('mtitle').textContent = `#${t.id} — ${t.name}`;
+  const sBg  = {'เสร็จแล้ว':'#D1FAE5','กำลังทำ':'#DBEAFE','ติดปัญหา':'#FEF3C7','รอดำเนินการ':'#F3F4F6','ยกเลิก':'#F3F4F6'};
+  const sClr = {'เสร็จแล้ว':'#065F46','กำลังทำ':'#1E40AF','ติดปัญหา':'#92400E','รอดำเนินการ':'#374151','ยกเลิก':'#6B7280'};
+  const eClr = t.dateType==='overdue'?'#DC2626':t.dateType==='today'||t.dateType==='soon'?'#D97706':'#111827';
+  const eExtra = t.diff!==null && t.diff<0 ? ` (เลย ${Math.abs(t.diff)}วัน)` : t.diff===0?' (วันนี้!)':'';
+  const noteH = t.note ? `<div style="margin-bottom:12px;padding:9px 11px;background:#FEF3C7;border-radius:8px;font-size:12px;color:#92400E"><strong>⚠️ ปัญหา:</strong> ${t.note}</div>` : '';
+  const updH  = t.updF ? `<div style="font-size:11px;color:#9CA3AF;margin-bottom:12px">อัพเดทล่าสุด: ${t.updF}</div>` : '';
+
+  // LINE Bot deeplink commands
+  const lineUpdate  = `https://line.me/R/ti/p/@115yepud`;
+
+  document.getElementById('mbody').innerHTML = `
+    <div class="igrid">
+      <div class="ibox"><div class="ilbl">สถานะ</div><div class="ival"><span style="background:${sBg[t.status]||'#F3F4F6'};color:${sClr[t.status]||'#374151'};padding:2px 9px;border-radius:10px;font-size:12px">${t.status}</span></div></div>
+      <div class="ibox"><div class="ilbl">ผู้รับผิดชอบ</div><div class="ival">${t.assignee}</div></div>
+      <div class="ibox"><div class="ilbl">วันเริ่ม</div><div class="ival">${t.startF||'—'}</div></div>
+      <div class="ibox"><div class="ilbl">วันสิ้นสุด</div><div class="ival" style="color:${eClr}">${t.endF||'—'}${eExtra}</div></div>
+    </div>
+    ${noteH}${updH}
+    <div class="mfoot">
+      <button class="mbtn pri" onclick="openUpdate()">✏️ อัพเดทสถานะ</button>
+      <button class="mbtn red" onclick="openProblem()">⚠️ แจ้งปัญหา</button>
+      <button class="mbtn" onclick="closeOv()">ปิด</button>
+    </div>
+    <a href="${lineUpdate}" target="_blank">
+      <button class="line-btn" style="margin-top:10px">เปิด LINE Bot เพื่ออัพเดท</button>
+    </a>
+    <div style="font-size:11px;color:#9CA3AF;text-align:center;margin-top:6px">พิมพ์ใน LINE: อัพเดท ${t.id}</div>
+  `;
+  document.getElementById('ov').classList.add('show');
+}
+
+function openUpdate() {
+  const t = currentTask;
+  const opts = STATUS_OPTS.map(s =>
+    `<div class="sopt" style="color:${s.clr};background:${s.bg};border-color:${s.bg}" onclick="selS('${s.v}',this)">${s.v}</div>`
+  ).join('');
+  document.getElementById('mbody').innerHTML = `
+    <div style="font-size:12px;color:#6B7280;margin-bottom:10px">งาน #${t.id} — ${t.name}</div>
+    <div class="sgrid">${opts}</div>
+    <textarea class="line-note" id="note-in" rows="2" placeholder="หมายเหตุ (ไม่บังคับ)"></textarea>
+    <div class="mfoot">
+      <button class="mbtn pri" id="savebtn" onclick="copyToLine()" disabled>📋 Copy คำสั่งสำหรับ LINE</button>
+      <button class="mbtn" onclick="showTask(currentTask)">ย้อนกลับ</button>
+    </div>
+  `;
+}
+
+let selStatus = '';
+function selS(s, el) {
+  selStatus = s;
+  document.querySelectorAll('.sopt').forEach(o => { o.classList.remove('sel'); o.style.borderColor = o.style.background; });
+  el.classList.add('sel'); el.style.borderColor = el.style.color;
+  document.getElementById('savebtn').disabled = false;
+}
+
+function copyToLine() {
+  const t    = currentTask;
+  const note = document.getElementById('note-in').value.trim();
+  const cmd  = selStatus === 'ติดปัญหา' && note
+    ? `ปัญหา ${t.id} ${note}`
+    : `อัพเดท\nงาน: ${t.id}\nสถานะ: ${selStatus}${note?'\nหมายเหตุ: '+note:''}`;
+  navigator.clipboard.writeText(cmd).then(() => {
+    showToast('✅ Copy แล้ว! วางใน LINE Bot ได้เลย');
+    closeOv();
+  }).catch(() => {
+    prompt('Copy ข้อความนี้ไปวางใน LINE Bot:', cmd);
+  });
+}
+
+function openProblem() {
+  const t = currentTask;
+  document.getElementById('mtitle').textContent = '⚠️ แจ้งปัญหา';
+  document.getElementById('mbody').innerHTML = `
+    <div style="font-size:13px;margin-bottom:10px">งาน: <strong>#${t.id} ${t.name}</strong></div>
+    <textarea class="ntxt" id="prob-in" rows="3" placeholder="ระบุรายละเอียดปัญหา..."></textarea>
+    <div class="mfoot">
+      <button class="mbtn red" onclick="copyProblem()">📋 Copy คำสั่งสำหรับ LINE</button>
+      <button class="mbtn" onclick="showTask(currentTask)">ย้อนกลับ</button>
+    </div>
+  `;
+}
+
+function copyProblem() {
+  const t    = currentTask;
+  const note = document.getElementById('prob-in').value.trim();
+  if (!note) { showToast('กรุณาระบุรายละเอียดปัญหา'); return; }
+  const cmd = `ปัญหา ${t.id} ${note}`;
+  navigator.clipboard.writeText(cmd).then(() => {
+    showToast('✅ Copy แล้ว! วางใน LINE Bot ได้เลย');
+    closeOv();
+  }).catch(() => {
+    prompt('Copy ข้อความนี้ไปวางใน LINE Bot:', cmd);
+  });
+}
+
+function closeOv(e) {
+  if (e && e.target !== document.getElementById('ov')) return;
+  document.getElementById('ov').classList.remove('show');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+loadData();
+</script>
+</body>
+</html>
