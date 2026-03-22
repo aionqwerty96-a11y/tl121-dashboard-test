@@ -139,7 +139,7 @@ a{color:inherit;text-decoration:none}
 
 <script>
 const CSV_URL   = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRPqtT3gqcOQ9fD00YqvNh3_1UI-7bbEezSs1kOpTeGUCqRQoO7bcCemoPYrrw-H6unBQWRswgpJbmj/pub?gid=257204273&single=true&output=csv';
-const DATA_START = 3; // header 2 แถว (title + col header)
+const DATA_START = 4; // แถว 1=title, 2=ว่าง, 3=header col, 4=group header (skip), 5=งานแรก
 const LINE_BOT_URL = 'https://line.me/R/ti/p/@115yepud';
 
 const COL = { ID:0, CODE:1, TASK:2, ASSIGNEE:3, START:4, END:5, DUR:6, STATUS:7, LINEID:8, UPD:9, NOTE:10, SHORT:11 };
@@ -243,6 +243,10 @@ function processCSV(text) {
     // trim quotes and whitespace
     const getCol = idx => (cols[idx] || '').replace(/^"|"$/g, '').trim();
 
+    // DEBUG: แสดง columns ทั้งหมดของงานแรก
+    if (allTasks.length === 0) {
+      console.log('COLS:', cols.length, cols.slice(0,13).map((c,i)=>`[${i}]="${c.substring?c.substring(0,20):c}"`).join(' | '));
+    }
     const raw_id = getCol(COL.ID);
     const id     = raw_id;
     const num    = parseFloat(id);
